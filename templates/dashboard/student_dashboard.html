@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Hello, {{ user.first_name|default:user.username }}! 🎓</h2>
+            <p class="text-secondary mb-0">Here's what's happening at your campus today: <strong>{{ today|date:"F d, Y" }}</strong></p>
+        </div>
+        <div>
+            <span class="badge bg-primary px-3 py-2 text-uppercase fs-7 shadow-sm">
+                Semester {{ student_profile.semester|default:"1" }} | {{ student_profile.department.code|default:"N/A" }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card primary">
+                <div class="stat-info">
+                    <h3>{{ attendance_percentage }}%</h3>
+                    <p>Attendance Rate</p>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card success">
+                <div class="stat-info">
+                    <h3>{{ total_materials }}</h3>
+                    <p>Study Materials</p>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card warning">
+                <div class="stat-info">
+                    <h3>{{ pending_leaves_count }}</h3>
+                    <p>Pending Leaves</p>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card info">
+                <div class="stat-info">
+                    <h3>{{ upcoming_events.count }}</h3>
+                    <p>Upcoming Events</p>
+                </div>
+                <div class="stat-icon info">
+                    <i class="bi bi-calendar-event-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access Row -->
+    <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Services</h5>
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'timetable:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-primary">
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+                <h6>Timetable</h6>
+                <p>View daily schedule</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'study_materials:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-success">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <h6>Notes &amp; PDFs</h6>
+                <p>Download study notes</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'leave:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-warning">
+                    <i class="bi bi-calendar-plus"></i>
+                </div>
+                <h6>Request Leave</h6>
+                <p>Apply for leave online</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'chatbot:chat' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-info">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h6>AI Assistant</h6>
+                <p>Ask anything 24/7</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'events:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-danger">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h6>Events</h6>
+                <p>Explore &amp; register</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'lost_found:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-secondary">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h6>Lost &amp; Found</h6>
+                <p>Report or find items</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Details Columns -->
+    <div class="row">
+        <!-- Announcements -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-megaphone text-primary me-2"></i>Recent Announcements</h5>
+                    <a href="{% url 'announcements:list' %}" class="small text-primary fw-medium">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if announcements %}
+                    <div class="list-group list-group-flush">
+                        {% for item in announcements %}
+                        <a href="{% url 'announcements:detail' item.pk %}" class="list-group-item list-group-item-action py-3 border-0 border-bottom">
+                            <div class="d-flex justify-content-between mb-1">
+                                <h6 class="fw-semibold mb-0 text-primary">
+                                    {% if item.is_pinned %}<i class="bi bi-pin-angle-fill text-warning me-1"></i>{% endif %}
+                                    {{ item.title }}
+                                </h6>
+                                <span class="badge bg-light text-dark fs-8">{{ item.created_at|date:"M d" }}</span>
+                            </div>
+                            <p class="text-secondary small mb-1 text-truncate">{{ item.content|striptags }}</p>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-primary-subtle text-primary fs-9 py-1 px-2">{{ item.get_category_display }}</span>
+                                <span class="badge bg-secondary-subtle text-secondary fs-9 py-1 px-2">{{ item.created_by.get_full_name|default:item.created_by.username }}</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-megaphone-fill"></i>
+                        <h5>No announcements yet</h5>
+                        <p>We'll notify you when campus admins post notices.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar2-event text-primary me-2"></i>Upcoming Events</h5>
+                    <a href="{% url 'events:list' %}" class="small text-primary fw-medium">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if upcoming_events %}
+                    <div class="list-group list-group-flush">
+                        {% for item in upcoming_events %}
+                        <a href="{% url 'events:detail' item.pk %}" class="list-group-item list-group-item-action py-3 border-0 border-bottom d-flex align-items-center gap-3">
+                            <div class="flex-shrink-0 text-center bg-primary text-white rounded p-2" style="width: 50px; height: 50px; line-height: 1.2;">
+                                <div class="fw-bold fs-5">{{ item.date|date:"d" }}</div>
+                                <div class="fs-9 text-uppercase">{{ item.date|date:"b" }}</div>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <h6 class="fw-semibold mb-0 text-dark text-truncate">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0 text-truncate"><i class="bi bi-geo-alt me-1"></i>{{ item.venue }}</p>
+                            </div>
+                            <span class="badge bg-success-subtle text-success fs-9 px-2 py-1">{{ item.get_event_type_display }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <h5>No upcoming events</h5>
+                        <p>Check back later or register for past events.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

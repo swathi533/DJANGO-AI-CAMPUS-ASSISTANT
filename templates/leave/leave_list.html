@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Requests - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="page-header mb-0">
+            <h2 class="page-title"><i class="bi bi-calendar-check"></i> Leave Management</h2>
+            <p class="page-subtitle">
+                {% if user.role == 'student' %}
+                Apply for academic/medical leave and check application status
+                {% elif user.role == 'faculty' %}
+                Review and approve leave applications from students in your department
+                {% else %}
+                View leave reports and histories
+                {% endif %}
+            </p>
+        </div>
+        {% if user.role == 'student' %}
+        <div>
+            <a href="{% url 'leave:apply' %}" class="btn btn-primary shadow-sm btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i>Apply for Leave
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="mb-4">
+        <div class="btn-group shadow-sm" role="group">
+            <a href="?status=all" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-light{% endif %} btn-sm">All</a>
+            <a href="?status=pending" class="btn {% if status_filter == 'pending' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Pending</a>
+            <a href="?status=approved" class="btn {% if status_filter == 'approved' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Approved</a>
+            <a href="?status=rejected" class="btn {% if status_filter == 'rejected' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Rejected</a>
+        </div>
+    </div>
+
+    <!-- Leaves Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Applicant</th>
+                            <th>Leave Type</th>
+                            <th>Duration</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if page_obj %}
+                        {% for item in page_obj %}
+                        <tr>
+                            <td class="ps-4 fw-semibold text-dark">
+                                {{ item.student.get_full_name|default:item.student.username }}
+                                {% if user.role != 'student' %}
+                                <small class="text-muted d-block">Roll: {{ item.student.student_profile.enrollment_number }}</small>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary px-2 py-1">{{ item.get_leave_type_display }}</span></td>
+                            <td><strong class="text-secondary">{{ item.duration }}</strong> day{{ item.duration|pluralize }}</td>
+                            <td>{{ item.start_date|date:"M d, Y" }}</td>
+                            <td>{{ item.end_date|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge-status
+                                    {% if item.status == 'pending' %}badge-pending
+                                    {% elif item.status == 'approved' %}badge-approved
+                                    {% else %}badge-rejected{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'leave:detail' item.pk %}" class="btn btn-light btn-sm py-1 px-3">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="py-5 text-center text-muted">
+                                <i class="bi bi-calendar-x fs-3 mb-2 d-block"></i>
+                                No leave requests found.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            {% for i in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ i }}">{{ i }}</a>
+            </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <h2 class="page-title"><i class="bi bi-search"></i> Search Results</h2>
+        {% if query %}
+        <p class="page-subtitle">Showing results for "<strong>{{ query }}</strong>" ({{ results.total_count }} found)</p>
+        {% else %}
+        <p class="page-subtitle">Please enter a search query above</p>
+        {% endif %}
+    </div>
+
+    {% if query %}
+    <div class="row">
+        <!-- Search Results Sidebar Tabs -->
+        <div class="col-lg-3 mb-4">
+            <div class="list-group shadow-sm" id="searchTabs" role="tablist">
+                <button class="list-group-item list-group-item-action active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-results" type="button" role="tab">
+                    All Results <span class="badge bg-secondary float-end mt-1">{{ results.total_count }}</span>
+                </button>
+                <button class="list-group-item list-group-item-action" id="people-tab" data-bs-toggle="tab" data-bs-target="#people-results" type="button" role="tab">
+                    People <span class="badge bg-secondary float-end mt-1">{% widthratio results.students.count|add:results.faculty.count 1 1 %}{{ results.students|length|add:results.faculty|length }}</span>
+                </button>
+                <button class="list-group-item list-group-item-action" id="announcements-tab" data-bs-toggle="tab" data-bs-target="#announcements-results" type="button" role="tab">
+                    Announcements <span class="badge bg-secondary float-end mt-1">{{ results.announcements|length }}</span>
+                </button>
+                <button class="list-group-item list-group-item-action" id="events-tab" data-bs-toggle="tab" data-bs-target="#events-results" type="button" role="tab">
+                    Events <span class="badge bg-secondary float-end mt-1">{{ results.events|length }}</span>
+                </button>
+                <button class="list-group-item list-group-item-action" id="materials-tab" data-bs-toggle="tab" data-bs-target="#materials-results" type="button" role="tab">
+                    Study Materials <span class="badge bg-secondary float-end mt-1">{{ results.materials|length }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Results Panels -->
+        <div class="col-lg-9">
+            <div class="tab-content" id="searchTabContent">
+                <!-- All Results Tab -->
+                <div class="tab-pane fade show active" id="all-results" role="tabpanel">
+                    <!-- Students & Faculty -->
+                    {% if results.students or results.faculty %}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-people-fill me-2"></i>People</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for student in results.students %}
+                            <div class="list-group-item py-3 d-flex align-items-center gap-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white bg-primary" style="width: 40px; height: 40px;">
+                                    {{ student.user.first_name|first|upper }}{{ student.user.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">{{ student.user.get_full_name }} (Student)</h6>
+                                    <small class="text-secondary">{{ student.department.name }} | Enroll: {{ student.enrollment_number }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% for prof in results.faculty %}
+                            <div class="list-group-item py-3 d-flex align-items-center gap-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white bg-success" style="width: 40px; height: 40px;">
+                                    {{ prof.user.first_name|first|upper }}{{ prof.user.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">{{ prof.user.get_full_name }} (Faculty)</h6>
+                                    <small class="text-secondary">{{ prof.designation }} | {{ prof.department.name }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Announcements -->
+                    {% if results.announcements %}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-megaphone me-2"></i>Announcements</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for item in results.announcements %}
+                            <a href="{% url 'announcements:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0 text-truncate">{{ item.content|striptags }}</p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Events -->
+                    {% if results.events %}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-event me-2"></i>Events</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for item in results.events %}
+                            <a href="{% url 'events:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0"><i class="bi bi-geo-alt me-1"></i>{{ item.venue }} | Date: {{ item.date }}</p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Study Materials -->
+                    {% if results.materials %}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-journal-text me-2"></i>Study Materials</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for item in results.materials %}
+                            <a href="{% url 'study_materials:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0">Subject: {{ item.subject }} | Department: {{ item.department.code }}</p>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if results.total_count == 0 %}
+                    <div class="empty-state py-5 card border-0 shadow-sm">
+                        <i class="bi bi-search fs-1 text-muted"></i>
+                        <h5 class="mt-3">No results found</h5>
+                        <p class="text-secondary small">Try adjusting your keywords or checking spelling</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- People Tab -->
+                <div class="tab-pane fade" id="people-results" role="tabpanel">
+                    <!-- Students -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-dark">Students</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for student in results.students %}
+                            <div class="list-group-item py-3 d-flex align-items-center gap-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white bg-primary" style="width: 40px; height: 40px;">
+                                    {{ student.user.first_name|first|upper }}{{ student.user.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">{{ student.user.get_full_name }}</h6>
+                                    <small class="text-secondary">{{ student.department.name }} | Roll: {{ student.enrollment_number }} | Semester {{ student.semester }}</small>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="p-3 text-center text-muted small">No students found matching your query</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Faculty -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent border-0 py-3">
+                            <h5 class="fw-bold mb-0 text-dark">Faculty</h5>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for prof in results.faculty %}
+                            <div class="list-group-item py-3 d-flex align-items-center gap-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white bg-success" style="width: 40px; height: 40px;">
+                                    {{ prof.user.first_name|first|upper }}{{ prof.user.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">{{ prof.user.get_full_name }}</h6>
+                                    <small class="text-secondary">{{ prof.designation }} | {{ prof.department.name }} | ID: {{ prof.employee_id }}</small>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="p-3 text-center text-muted small">No faculty members found matching your query</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcements Tab -->
+                <div class="tab-pane fade" id="announcements-results" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="list-group list-group-flush">
+                            {% for item in results.announcements %}
+                            <a href="{% url 'announcements:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0">{{ item.content|striptags|truncatewords:20 }}</p>
+                            </a>
+                            {% empty %}
+                            <div class="p-4 text-center text-muted small">No announcements found matching your query</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Tab -->
+                <div class="tab-pane fade" id="events-results" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="list-group list-group-flush">
+                            {% for item in results.events %}
+                            <a href="{% url 'events:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0"><i class="bi bi-geo-alt me-1"></i>{{ item.venue }} | Date: {{ item.date }}</p>
+                            </a>
+                            {% empty %}
+                            <div class="p-4 text-center text-muted small">No events found matching your query</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Materials Tab -->
+                <div class="tab-pane fade" id="materials-results" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="list-group list-group-flush">
+                            {% for item in results.materials %}
+                            <a href="{% url 'study_materials:detail' item.pk %}" class="list-group-item list-group-item-action py-3">
+                                <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                                <p class="text-secondary small mb-0">Subject: {{ item.subject }} | Dept: {{ item.department.code }} | Semester {{ item.semester }}</p>
+                            </a>
+                            {% empty %}
+                            <div class="p-4 text-center text-muted small">No study materials found matching your query</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

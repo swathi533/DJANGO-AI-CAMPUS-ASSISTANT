@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <h2 class="page-title"><i class="bi bi-person-fill"></i> My Profile</h2>
+        <p class="page-subtitle">View and update your personal and academic profile details</p>
+    </div>
+
+    <div class="row">
+        <!-- Profile Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm text-center p-4">
+                <div class="d-flex justify-content-center mb-3">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="Profile Picture" class="rounded-circle img-thumbnail shadow-sm" style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white bg-gradient-primary shadow-sm" style="width: 120px; height: 120px; font-size: 3rem; font-weight: 700;">
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                <p class="badge bg-primary text-uppercase mb-3 px-3 py-2">{{ user.get_role_display }}</p>
+                
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-envelope text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Email Address</small>
+                            <span class="fw-medium text-secondary">{{ user.email }}</span>
+                        </div>
+                    </div>
+                    {% if user.phone %}
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-telephone text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Phone Number</small>
+                            <span class="fw-medium text-secondary">{{ user.phone }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if user.role == 'student' and user.student_profile %}
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-mortarboard text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Department</small>
+                            <span class="fw-medium text-secondary">{{ user.student_profile.department.name }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-card-text text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Enrollment Number</small>
+                            <span class="fw-medium text-secondary">{{ user.student_profile.enrollment_number }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-hash text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Semester &amp; Section</small>
+                            <span class="fw-medium text-secondary">Semester {{ user.student_profile.semester }} - Sec {{ user.student_profile.section|default:"N/A" }}</span>
+                        </div>
+                    </div>
+                    {% elif user.role == 'faculty' and user.faculty_profile %}
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-briefcase text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Designation &amp; Specialization</small>
+                            <span class="fw-medium text-secondary">{{ user.faculty_profile.designation }} - {{ user.faculty_profile.specialization }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-card-text text-primary me-3 fs-5"></i>
+                        <div>
+                            <small class="text-muted d-block">Employee ID</small>
+                            <span class="fw-medium text-secondary">{{ user.faculty_profile.employee_id }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">
+                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Profile Details
+                </h5>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">{{ user_form.first_name|as_crispy_field }}</div>
+                        <div class="col-md-6">{{ user_form.last_name|as_crispy_field }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">{{ user_form.email|as_crispy_field }}</div>
+                        <div class="col-md-6">{{ user_form.phone|as_crispy_field }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">{{ user_form.date_of_birth|as_crispy_field }}</div>
+                        <div class="col-md-6">{{ user_form.profile_picture|as_crispy_field }}</div>
+                    </div>
+                    {{ user_form.bio|as_crispy_field }}
+
+                    {% if student_form %}
+                    <h5 class="fw-bold my-4 border-bottom pb-2">
+                        <i class="bi bi-mortarboard-fill text-primary me-2"></i>Academic Details
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">{{ student_form.semester|as_crispy_field }}</div>
+                        <div class="col-md-6">{{ student_form.section|as_crispy_field }}</div>
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary mt-4 px-4 py-2">
+                        <i class="bi bi-save me-2"></i>Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Complaint Details - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="page-header mb-0">
+            <h2 class="page-title"><i class="bi bi-info-circle"></i> Complaint Details</h2>
+            <p class="page-subtitle">Track resolution progress or assign administrative support staff</p>
+        </div>
+        <div>
+            <a href="{% url 'complaints:list' %}" class="btn btn-light shadow-sm btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Portal
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Complaint Card Details -->
+        <div class="col-md-7 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4 border-bottom pb-3 flex-wrap gap-2">
+                        <div>
+                            <h4 class="fw-bold mb-1 text-dark">{{ complaint.subject }}</h4>
+                            <p class="text-secondary small mb-0">
+                                <strong>Category:</strong> {{ complaint.get_category_display }}<br>
+                                <strong>Submitted by:</strong> {{ complaint.submitted_by.get_full_name|default:complaint.submitted_by.username }}
+                            </p>
+                        </div>
+                        <span class="badge-status
+                            {% if complaint.status == 'open' %}badge-open
+                            {% elif complaint.status == 'in_progress' %}badge-in-progress
+                            {% elif complaint.status == 'resolved' %}badge-resolved
+                            {% else %}badge-closed{% endif %} fs-7 px-3 py-2 shadow-sm">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <small class="text-muted d-block mb-1">Issue Description</small>
+                        <div class="bg-light rounded p-3 text-secondary small" style="white-space: pre-line;">{{ complaint.description }}</div>
+                    </div>
+
+                    {% if complaint.attachment %}
+                    <div class="mb-4">
+                        <small class="text-muted d-block mb-1">Supporting attachment/photo</small>
+                        <a href="{{ complaint.attachment.url }}" target="_blank" class="btn btn-outline-primary btn-sm mt-1">
+                            <i class="bi bi-file-earmark-image me-1"></i> Download Attachment
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-2 mb-3 border-top pt-4">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Submitted On</small>
+                            <span class="fw-semibold text-secondary small">{{ complaint.created_at|date:"F d, Y - H:M" }}</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Priority Level</small>
+                            <span class="badge
+                                {% if complaint.priority == 'high' %}bg-danger-subtle text-danger
+                                {% elif complaint.priority == 'medium' %}bg-warning-subtle text-warning
+                                {% else %}bg-info-subtle text-info{% endif %} px-2 py-1 fs-9 mt-1">
+                                {{ complaint.get_priority_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Actions / Resolution Sidebar Card -->
+        <div class="col-md-5 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2">Resolution details</h5>
+
+                        {% if resolution_form %}
+                        <!-- Admin / Faculty updates -->
+                        <form action="{% url 'complaints:resolve' complaint.pk %}" method="POST">
+                            {% csrf_token %}
+                            {{ resolution_form|crispy }}
+                            <button type="submit" class="btn btn-success w-100 mt-3 py-2"><i class="bi bi-check-circle me-1"></i> Update Complaint</button>
+                        </form>
+                        {% else %}
+                        <!-- Resolved Status Info -->
+                        <div class="py-2">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="stat-icon {% if complaint.status == 'resolved' %}success{% elif complaint.status == 'closed' %}info{% else %}warning{% endif %} rounded me-3" style="width:40px;height:40px;">
+                                    <i class="bi {% if complaint.status == 'resolved' %}bi-check-circle-fill{% else %}bi-clock-fill{% endif %}"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Assigned Representative</small>
+                                    <span class="fw-semibold text-secondary small">
+                                        {% if complaint.assigned_to %}
+                                        {{ complaint.assigned_to.get_full_name|default:complaint.assigned_to.username }}
+                                        {% else %}
+                                        Unassigned (review pending)
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if complaint.resolution %}
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Resolution text</small>
+                                <div class="bg-light rounded p-3 text-secondary mt-1 small" style="white-space: pre-line;">{{ complaint.resolution }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="border-top pt-3 mt-4 text-muted small">
+                        Last updated: <strong>{{ complaint.updated_at|date:"M d, H:M" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

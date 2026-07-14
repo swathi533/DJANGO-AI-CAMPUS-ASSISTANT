@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ action }} Event - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 750px;">
+    <div class="page-header mb-4">
+        <h2 class="page-title"><i class="bi bi-calendar-event"></i> {{ action }} Event</h2>
+        <p class="page-subtitle">Configure date, time, venue, and registration options for a new campus activity</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.title|as_crispy_field }}
+                <div class="row">
+                    <div class="col-md-6">{{ form.event_type|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.venue|as_crispy_field }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">{{ form.date|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.registration_deadline|as_crispy_field }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">{{ form.time_start|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.time_end|as_crispy_field }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">{{ form.department|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.max_participants|as_crispy_field }}</div>
+                </div>
+                {{ form.description|as_crispy_field }}
+                {{ form.image|as_crispy_field }}
+                {{ form.is_active|as_crispy_field }}
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a href="{% url 'events:list' %}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> {{ action }} Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

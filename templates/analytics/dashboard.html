@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}System Analytics - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header mb-4">
+        <h2 class="page-title"><i class="bi bi-bar-chart-line-fill"></i> Campus Analytics Dashboard</h2>
+        <p class="page-subtitle">Visual overview of student registration counts, department metrics, complaints resolution rate and leave approvals</p>
+    </div>
+
+    <!-- Small Stat Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card primary">
+                <div class="stat-info">
+                    <h3>{{ total_students }}</h3>
+                    <p>Total Students Enrolled</p>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card success">
+                <div class="stat-info">
+                    <h3>{{ total_faculty }}</h3>
+                    <p>Registered Faculty members</p>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card info">
+                <div class="stat-info">
+                    <h3>{{ total_departments }}</h3>
+                    <p>Academic Departments</p>
+                </div>
+                <div class="stat-icon info">
+                    <i class="bi bi-building"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card warning">
+                <div class="stat-info">
+                    <h3>{{ total_materials }}</h3>
+                    <p>Shared Study Materials</p>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-folder-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row mb-4">
+        <!-- Students by Dept (Doughnut) -->
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="fw-bold mb-0 text-dark">Students by Department</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px; position: relative;">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints by Status (Bar) -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="fw-bold mb-0 text-dark">Complaints Status Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px; position: relative;">
+                        <canvas id="complaintsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row">
+        <!-- Leave Requests Status (Doughnut) -->
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="fw-bold mb-0 text-dark">Leave Requests Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px; position: relative;">
+                        <canvas id="leaveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Registrations (Line) -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="fw-bold mb-0 text-dark">Event Registration Trends</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px; position: relative;">
+                        <canvas id="registrationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Safe JSON parsing of view parameters
+        const deptLabels = {{ dept_labels|safe }};
+        const deptCounts = {{ dept_counts|safe }};
+        
+        const complaintLabels = {{ complaint_labels|safe }};
+        const complaintCounts = {{ complaint_counts|safe }};
+        
+        const leaveLabels = {{ leave_labels|safe }};
+        const leaveCounts = {{ leave_counts|safe }};
+        
+        const eventLabels = {{ event_labels|safe }};
+        const eventRegistrations = {{ event_registrations|safe }};
+
+        // 1. Initialize Department Doughnut Chart
+        if(deptLabels.length > 0) {
+            initDoughnutChart('deptChart', deptLabels, deptCounts);
+        } else {
+            showNoDataMessage('deptChart');
+        }
+
+        // 2. Initialize Complaints Bar Chart
+        initBarChart('complaintsChart', complaintLabels, [{
+            label: 'Complaints count',
+            data: complaintCounts,
+            backgroundColor: ['#ef4444', '#7c3aed', '#10b981', '#6b7280'],
+            borderRadius: 6
+        }]);
+
+        // 3. Initialize Leave Request Doughnut Chart
+        initDoughnutChart('leaveChart', leaveLabels, leaveCounts, ['#f59e0b', '#10b981', '#ef4444']);
+
+        // 4. Initialize Event Registration Line Chart
+        if(eventLabels.length > 0) {
+            initLineChart('registrationChart', eventLabels, [{
+                label: 'Registered Students',
+                data: eventRegistrations,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                fill: true
+            }]);
+        } else {
+            showNoDataMessage('registrationChart');
+        }
+    });
+
+    function showNoDataMessage(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if(!canvas) return;
+        const parent = canvas.parentElement;
+        parent.innerHTML = `
+            <div class="d-flex h-100 align-items-center justify-content-center text-muted small">
+                <div class="text-center">
+                    <i class="bi bi-graph-up fs-2 d-block mb-1"></i>
+                    No statistics to display yet.
+                </div>
+            </div>
+        `;
+    }
+</script>
+{% endblock %}

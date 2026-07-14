@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Admin Workspace 💻</h2>
+            <p class="text-secondary mb-0">System control and real-time monitoring: <strong>{{ today|date:"F d, Y" }}</strong></p>
+        </div>
+        <div>
+            <a href="{% url 'admin:index' %}" class="btn btn-outline-primary px-3 py-2 shadow-sm" target="_blank">
+                <i class="bi bi-gear-fill me-2"></i>Open Django Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card primary">
+                <div class="stat-info">
+                    <h3>{{ total_students }}</h3>
+                    <p>Total Students</p>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card success">
+                <div class="stat-info">
+                    <h3>{{ total_faculty }}</h3>
+                    <p>Total Faculty</p>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card warning">
+                <div class="stat-info">
+                    <h3>{{ pending_complaints_count }}</h3>
+                    <p>Pending Complaints</p>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card info">
+                <div class="stat-info">
+                    <h3>{{ total_depts }}</h3>
+                    <p>Departments</p>
+                </div>
+                <div class="stat-icon info">
+                    <i class="bi bi-building"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access Row -->
+    <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Admin Services</h5>
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'analytics:dashboard' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-primary">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                </div>
+                <h6>System Analytics</h6>
+                <p>Track metrics &amp; charts</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'complaints:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-danger">
+                    <i class="bi bi-chat-square-text-fill"></i>
+                </div>
+                <h6>Complaints</h6>
+                <p>Resolve issues</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'announcements:create' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-warning">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <h6>Add Announcement</h6>
+                <p>Post college updates</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'events:create' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-success">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <h6>Create Event</h6>
+                <p>Host campus activities</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'timetable:create' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-info">
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+                <h6>Timetable Admin</h6>
+                <p>Manage class schedules</p>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 mb-3">
+            <a href="{% url 'lost_found:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-secondary">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h6>Lost &amp; Found</h6>
+                <p>Monitor reports</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Complaints / Events section -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-chat-square-text-fill text-danger me-2"></i>Recent Student Complaints</h5>
+                    <a href="{% url 'complaints:list' %}" class="small text-primary fw-medium">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_complaints %}
+                    <div class="list-group list-group-flush">
+                        {% for item in recent_complaints %}
+                        <a href="{% url 'complaints:detail' item.pk %}" class="list-group-item list-group-item-action py-3 border-0 border-bottom">
+                            <div class="d-flex justify-content-between mb-1">
+                                <h6 class="fw-semibold mb-0 text-dark">{{ item.subject }}</h6>
+                                <span class="badge bg-light text-dark fs-8">{{ item.created_at|date:"M d" }}</span>
+                            </div>
+                            <p class="text-secondary small mb-1">Submitted by: {{ item.submitted_by.get_full_name|default:item.submitted_by.username }} ({{ item.get_category_display }})</p>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="badge-status
+                                    {% if item.status == 'open' %}badge-open
+                                    {% elif item.status == 'in_progress' %}badge-in-progress
+                                    {% elif item.status == 'resolved' %}badge-resolved
+                                    {% else %}badge-closed{% endif %} fs-9">
+                                    {{ item.get_status_display }}
+                                </span>
+                                <span class="badge bg-danger-subtle text-danger fs-9">Priority: {{ item.get_priority_display }}</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-emoji-smile text-success"></i>
+                        <h5>No complaints reported</h5>
+                        <p>No complaints are currently pending resolution.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i>System Status</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush border-0">
+                        <li class="list-group-item border-0 d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Active Campus Events</h6>
+                                <small class="text-secondary">Events ready for student participation</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ active_events_count }}</span>
+                        </li>
+                        <li class="list-group-item border-0 d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Total College Departments</h6>
+                                <small class="text-secondary">Configured in accounts</small>
+                            </div>
+                            <span class="badge bg-success rounded-pill">{{ total_depts }}</span>
+                        </li>
+                        <li class="list-group-item border-0 d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Faculty Members</h6>
+                                <small class="text-secondary">Teaching staff registered</small>
+                            </div>
+                            <span class="badge bg-info rounded-pill">{{ total_faculty }}</span>
+                        </li>
+                        <li class="list-group-item border-0 d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-0 fw-semibold">Student Members</h6>
+                                <small class="text-secondary">Enrolled students registered</small>
+                            </div>
+                            <span class="badge bg-dark rounded-pill">{{ total_students }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

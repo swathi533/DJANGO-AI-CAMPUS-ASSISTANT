@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint Portal - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="page-header mb-0">
+            <h2 class="page-title"><i class="bi bi-chat-square-text-fill"></i> Complaint Portal</h2>
+            <p class="page-subtitle">
+                {% if user.role == 'student' %}
+                Report campus grievances, academic issues or infrastructure problems
+                {% else %}
+                Manage and address student complaints and system grievances
+                {% endif %}
+            </p>
+        </div>
+        {% if user.role == 'student' %}
+        <div>
+            <a href="{% url 'complaints:create' %}" class="btn btn-danger shadow-sm btn-sm">
+                <i class="bi bi-exclamation-octagon me-1"></i>File Complaint
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="mb-4">
+        <div class="btn-group shadow-sm" role="group">
+            <a href="?status=all" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-light{% endif %} btn-sm">All</a>
+            <a href="?status=open" class="btn {% if status_filter == 'open' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Open</a>
+            <a href="?status=in_progress" class="btn {% if status_filter == 'in_progress' %}btn-primary{% else %}btn-light{% endif %} btn-sm">In Progress</a>
+            <a href="?status=resolved" class="btn {% if status_filter == 'resolved' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Resolved</a>
+            <a href="?status=closed" class="btn {% if status_filter == 'closed' %}btn-primary{% else %}btn-light{% endif %} btn-sm">Closed</a>
+        </div>
+    </div>
+
+    <!-- Complaints List Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Subject</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Submitted By</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if page_obj %}
+                        {% for item in page_obj %}
+                        <tr>
+                            <td class="ps-4 fw-semibold text-dark">{{ item.subject|truncatechars:35 }}</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary px-2 py-1">{{ item.get_category_display }}</span></td>
+                            <td>
+                                <span class="badge
+                                    {% if item.priority == 'high' %}bg-danger-subtle text-danger
+                                    {% elif item.priority == 'medium' %}bg-warning-subtle text-warning
+                                    {% else %}bg-info-subtle text-info{% endif %} px-2 py-1 fs-9">
+                                    {{ item.get_priority_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="small text-secondary">{{ item.submitted_by.get_full_name|default:item.submitted_by.username }}</span>
+                            </td>
+                            <td>{{ item.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge-status
+                                    {% if item.status == 'open' %}badge-open
+                                    {% elif item.status == 'in_progress' %}badge-in-progress
+                                    {% elif item.status == 'resolved' %}badge-resolved
+                                    {% else %}badge-closed{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'complaints:detail' item.pk %}" class="btn btn-light btn-sm py-1 px-3">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="py-5 text-center text-muted">
+                                <i class="bi bi-chat-left-text-fill fs-3 mb-2 d-block"></i>
+                                No complaints found.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            {% for i in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ i }}">{{ i }}</a>
+            </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

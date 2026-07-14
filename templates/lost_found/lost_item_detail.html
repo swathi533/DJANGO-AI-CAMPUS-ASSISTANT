@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} - Lost Details - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <a href="{% url 'lost_found:list' %}" class="btn btn-light shadow-sm btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to List
+            </a>
+        </div>
+        {% if user == item.reported_by or user.role == 'admin' %}
+        <div>
+            <form action="{% url 'lost_found:mark_claimed' 'lost' item.pk %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success shadow-sm btn-sm">
+                    <i class="bi bi-check-circle me-1"></i>Mark as Found/Resolved
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Details Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-5">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="img-fluid rounded-start h-100 w-100" alt="{{ item.title }}" style="object-fit: cover; min-height:250px;">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center text-secondary h-100 w-100 rounded-start" style="min-height:250px;">
+                    <i class="bi bi-question-circle fs-1"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-7">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <span class="badge bg-danger-subtle text-danger px-2 py-1 fs-9">{{ item.get_category_display }}</span>
+                        <span class="badge-status badge-lost fs-9">{{ item.get_status_display }}</span>
+                    </div>
+
+                    <h3 class="fw-bold mb-3 text-dark">{{ item.title }}</h3>
+                    <p class="text-secondary small mb-4">{{ item.description }}</p>
+
+                    <div class="border-top pt-3">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Lost Location</small>
+                                <span class="fw-semibold text-secondary small"><i class="bi bi-geo-alt me-1"></i>{{ item.location }}</span>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Lost On</small>
+                                <span class="fw-semibold text-secondary small"><i class="bi bi-calendar-event me-1"></i>{{ item.date_lost }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 bg-light rounded p-3">
+                            <small class="text-muted d-block mb-1">Contact Info / Claim details</small>
+                            <span class="fw-semibold text-dark small"><i class="bi bi-telephone me-2 text-primary"></i>{{ item.contact_info }}</span>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-3 mt-4 text-muted small">
+                        Reported by: <strong>{{ item.reported_by.get_full_name|default:item.reported_by.username }}</strong> on {{ item.created_at|date:"F d, Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Leave Request Details - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="page-header mb-0">
+            <h2 class="page-title"><i class="bi bi-info-circle"></i> Leave Details</h2>
+            <p class="page-subtitle">Track or approve individual leave request details</p>
+        </div>
+        <div>
+            <a href="{% url 'leave:list' %}" class="btn btn-light shadow-sm btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Leave Card Details -->
+        <div class="col-md-7 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4 border-bottom pb-3 flex-wrap gap-2">
+                        <div>
+                            <h4 class="fw-bold mb-1 text-dark">{{ leave.student.get_full_name|default:leave.student.username }}</h4>
+                            <p class="text-secondary small mb-0">
+                                <strong>Roll No:</strong> {{ leave.student.student_profile.enrollment_number }}<br>
+                                <strong>Department:</strong> {{ leave.student.student_profile.department.name }}
+                            </p>
+                        </div>
+                        <span class="badge-status
+                            {% if leave.status == 'pending' %}badge-pending
+                            {% elif leave.status == 'approved' %}badge-approved
+                            {% else %}badge-rejected{% endif %} fs-7 px-3 py-2 shadow-sm">
+                            {{ leave.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Start Date</small>
+                            <span class="fw-semibold text-secondary">{{ leave.start_date|date:"F d, Y" }}</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">End Date</small>
+                            <span class="fw-semibold text-secondary">{{ leave.end_date|date:"F d, Y" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Duration</small>
+                        <span class="fw-semibold text-dark">{{ leave.duration }} Day{{ leave.duration|pluralize }}</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Leave Category</small>
+                        <span class="badge bg-primary text-uppercase">{{ leave.get_leave_type_display }}</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <small class="text-muted d-block">Reason for Leave</small>
+                        <div class="bg-light rounded p-3 text-secondary mt-1 small" style="white-space: pre-line;">{{ leave.reason }}</div>
+                    </div>
+
+                    {% if leave.attachment %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Supporting Document</small>
+                        <a href="{{ leave.attachment.url }}" target="_blank" class="btn btn-outline-primary btn-sm mt-1">
+                            <i class="bi bi-file-earmark-arrow-down me-1"></i> Download Attachment
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval / History Sidebar Card -->
+        <div class="col-md-5 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2">Status &amp; Actions</h5>
+
+                        {% if approval_form %}
+                        <!-- Faculty Approval Form -->
+                        <form action="{% url 'leave:approve' leave.pk %}" method="POST">
+                            {% csrf_token %}
+                            {{ approval_form|crispy }}
+                            <button type="submit" class="btn btn-success w-100 mt-3 py-2"><i class="bi bi-check-circle me-1"></i> Update Status</button>
+                        </form>
+                        {% else %}
+                        <!-- Resolved Status Info -->
+                        <div class="py-2">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="stat-icon {% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %} rounded me-3" style="width:40px;height:40px;">
+                                    <i class="bi {% if leave.status == 'approved' %}bi-check-circle-fill{% elif leave.status == 'rejected' %}bi-x-circle-fill{% else %}bi-clock-fill{% endif %}"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Resolved By</small>
+                                    <span class="fw-semibold text-secondary">
+                                        {% if leave.approved_by %}
+                                        Prof. {{ leave.approved_by.get_full_name|default:leave.approved_by.username }}
+                                        {% else %}
+                                        Pending Review
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if leave.remarks %}
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Remarks</small>
+                                <div class="bg-light rounded p-3 text-secondary mt-1 small" style="white-space: pre-line;">{{ leave.remarks }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="border-top pt-3 mt-4">
+                        <small class="text-muted d-block">Requested On</small>
+                        <span class="fw-semibold text-secondary small">{{ leave.created_at|date:"F d, Y - H:M" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

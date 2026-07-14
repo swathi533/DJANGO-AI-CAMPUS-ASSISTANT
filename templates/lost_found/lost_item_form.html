@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Report Lost Item - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 650px;">
+    <div class="page-header mb-4">
+        <h2 class="page-title text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Report Lost Item</h2>
+        <p class="page-subtitle">File details about an item you lost on campus to notify others.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.title|as_crispy_field }}
+                <div class="row">
+                    <div class="col-md-6">{{ form.category|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.date_lost|as_crispy_field }}</div>
+                </div>
+                {{ form.location|as_crispy_field }}
+                {{ form.description|as_crispy_field }}
+                {{ form.image|as_crispy_field }}
+                {{ form.contact_info|as_crispy_field }}
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a href="{% url 'lost_found:list' %}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-send me-1"></i> Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

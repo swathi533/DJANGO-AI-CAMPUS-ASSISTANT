@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Study Material - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 650px;">
+    <div class="page-header mb-4">
+        <h2 class="page-title"><i class="bi bi-cloud-arrow-up-fill text-success"></i> Upload Study Material</h2>
+        <p class="page-subtitle">Publish syllabus notes, previous years exam papers, assignments or reference files</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.title|as_crispy_field }}
+                {{ form.subject|as_crispy_field }}
+                <div class="row">
+                    <div class="col-md-6">{{ form.department|as_crispy_field }}</div>
+                    <div class="col-md-3">{{ form.semester|as_crispy_field }}</div>
+                    <div class="col-md-3">{{ form.material_type|as_crispy_field }}</div>
+                </div>
+                {{ form.description|as_crispy_field }}
+                {{ form.file|as_crispy_field }}
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a href="{% url 'study_materials:list' %}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i> Upload File</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ material.title }} - Study Material - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 700px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <a href="{% url 'study_materials:list' %}" class="btn btn-light shadow-sm btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to List
+            </a>
+        </div>
+        {% if user == material.uploaded_by or user.role == 'admin' %}
+        <div>
+            <form action="{% url 'study_materials:delete' material.pk %}" method="POST" onsubmit="return confirm('Are you sure you want to delete this study material? This action cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash me-1"></i>Delete File
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Material Details Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5 text-center">
+            <!-- Big File Icon -->
+            <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-4 text-primary" style="width: 90px; height: 90px;">
+                {% if material.file_extension == 'PDF' %}
+                <i class="bi bi-filetype-pdf text-danger display-4"></i>
+                {% elif material.file_extension == 'DOC' or material.file_extension == 'DOCX' %}
+                <i class="bi bi-filetype-docx text-primary display-4"></i>
+                {% elif material.file_extension == 'PPT' or material.file_extension == 'PPTX' %}
+                <i class="bi bi-filetype-pptx text-warning display-4"></i>
+                {% else %}
+                <i class="bi bi-file-earmark-text text-secondary display-4"></i>
+                {% endif %}
+            </div>
+
+            <h3 class="fw-bold mb-1 text-dark">{{ material.title }}</h3>
+            <h5 class="text-primary mb-3">{{ material.subject }}</h5>
+            
+            <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+                <span class="badge bg-secondary text-uppercase px-2 py-1 fs-9">{{ material.get_material_type_display }}</span>
+                <span class="badge bg-light text-dark fs-9">Semester {{ material.semester }}</span>
+                <span class="badge bg-light text-dark fs-9">{{ material.department.name }}</span>
+            </div>
+
+            {% if material.description %}
+            <div class="bg-light rounded p-3 text-secondary mb-4 text-start small" style="white-space: pre-line;">{{ material.description }}</div>
+            {% endif %}
+
+            <div class="border-top pt-4 mb-4">
+                <div class="row g-2 text-start">
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">File Extension</small>
+                        <span class="fw-bold text-secondary text-uppercase">{{ material.file_extension }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">File Size</small>
+                        <span class="fw-bold text-secondary">{{ material.file_size_display }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Uploaded By</small>
+                        <span class="fw-bold text-secondary">{{ material.uploaded_by.get_full_name|default:material.uploaded_by.username }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Total Downloads</small>
+                        <span class="fw-bold text-secondary"><i class="bi bi-download text-primary me-1"></i> {{ material.downloads }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{% url 'study_materials:download' material.pk %}" class="btn btn-primary w-100 py-3 fs-6 shadow">
+                <i class="bi bi-cloud-arrow-down-fill me-2"></i> Download Document
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard - AI Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome, Professor {{ user.last_name|default:user.username }}! 🏛️</h2>
+            <p class="text-secondary mb-0">Here's your schedule and tasks for today: <strong>{{ today|date:"F d, Y" }}</strong></p>
+        </div>
+        <div>
+            <span class="badge bg-primary px-3 py-2 text-uppercase fs-7 shadow-sm">
+                {{ faculty_profile.designation|default:"Faculty" }} | {{ faculty_profile.department.code|default:"N/A" }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card primary">
+                <div class="stat-info">
+                    <h3>{{ student_count }}</h3>
+                    <p>Total Students</p>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card warning">
+                <div class="stat-info">
+                    <h3>{{ pending_leaves_count }}</h3>
+                    <p>Pending Approvals</p>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card success">
+                <div class="stat-info">
+                    <h3>{{ today_classes_count }}</h3>
+                    <p>Today's Lectures</p>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card info">
+                <div class="stat-info">
+                    <h3>{{ my_announcements.count }}</h3>
+                    <p>My Announcements</p>
+                </div>
+                <div class="stat-icon info">
+                    <i class="bi bi-megaphone-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access Row -->
+    <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Services</h5>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'timetable:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-primary">
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+                <h6>Timetable</h6>
+                <p>View teaching schedule</p>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'leave:list' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-warning">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <h6>Leave Approvals</h6>
+                <p>Review leave requests</p>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'study_materials:upload' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-success">
+                    <i class="bi bi-cloud-arrow-up-fill"></i>
+                </div>
+                <h6>Upload Materials</h6>
+                <p>Share notes and syllabi</p>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="{% url 'announcements:create' %}" class="quick-access-card">
+                <div class="quick-access-icon bg-light text-info">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <h6>Post Announcement</h6>
+                <p>Publish department notifications</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Announcements Managed -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-megaphone text-primary me-2"></i>My Posted Notices</h5>
+                    <a href="{% url 'announcements:list' %}" class="small text-primary fw-medium">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if my_announcements %}
+                    <div class="list-group list-group-flush">
+                        {% for item in my_announcements %}
+                        <a href="{% url 'announcements:detail' item.pk %}" class="list-group-item list-group-item-action py-3 border-0 border-bottom">
+                            <div class="d-flex justify-content-between mb-1">
+                                <h6 class="fw-semibold mb-0 text-primary">{{ item.title }}</h6>
+                                <span class="badge bg-light text-dark fs-8">{{ item.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <p class="text-secondary small mb-0 text-truncate">{{ item.content|striptags }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-megaphone-fill"></i>
+                        <h5>No notices posted yet</h5>
+                        <p>Share important events, schedule changes, or materials here.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Leave Approvals shortcut -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header border-bottom-0 bg-transparent py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Recent Leave Requests</h5>
+                    <a href="{% url 'leave:list' %}" class="small text-primary fw-medium">Manage Leaves</a>
+                </div>
+                <div class="card-body p-4 text-center">
+                    {% if pending_leaves_count > 0 %}
+                    <div class="py-4">
+                        <i class="bi bi-envelope-open-fill text-warning fs-1 mb-3"></i>
+                        <h4 class="fw-bold text-dark">You have {{ pending_leaves_count }} requests</h4>
+                        <p class="text-secondary small">Students from your department are waiting for your approval.</p>
+                        <a href="{% url 'leave:list' %}" class="btn btn-warning px-4 py-2 mt-2">
+                            <i class="bi bi-check-circle me-2"></i>Review Requests
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-emoji-smile text-success fs-1 mb-3"></i>
+                        <h5>All caught up!</h5>
+                        <p>No pending student leave applications for your department.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
